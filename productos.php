@@ -7,6 +7,22 @@ if (!isset($_SESSION["id_usuario"])) {
     exit;
 }
 
+$categorias = [
+    "Frutas",
+    "Verduras en hoja",
+    "Tubérculos",
+    "Lácteos",
+    "Golosinas",
+    "Chiles y condimentos"
+];
+
+$unidades = [
+    "Kilogramos",
+    "Gramos",
+    "Unidades",
+    "Litros"
+];
+
 $mensaje = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -79,6 +95,18 @@ $productos = $stmt->get_result();
     <title>Catálogo e Inventario - Verdulería</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        body {
+            background: linear-gradient(rgba(245, 245, 245, 0.85), rgba(245, 245, 245, 0.85)),
+                        url('assets/fondo.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.90) !important;
+            backdrop-filter: blur(5px);
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .navbar { opacity: 0.98; }
         .logo-barra {
             height: 70px;
             width: 70px;
@@ -89,7 +117,7 @@ $productos = $stmt->get_result();
         }
     </style>
 </head>
-<body class="bg-light">
+<body>
 <nav class="navbar navbar-expand-lg navbar-dark bg-success mb-4">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.php">
@@ -114,7 +142,7 @@ $productos = $stmt->get_result();
         <div class="alert alert-success"><?php echo htmlspecialchars($mensaje); ?></div>
     <?php endif; ?>
 
-    <div class="card shadow-sm mb-4">
+    <div class="card mb-4">
         <div class="card-header bg-white fw-bold">Registrar nuevo producto</div>
         <div class="card-body">
             <form method="POST" class="row g-3">
@@ -126,17 +154,17 @@ $productos = $stmt->get_result();
                 <div class="col-md-2">
                     <label class="form-label">Categoría</label>
                     <select name="categoria" class="form-select">
-                        <option value="Frutas">Frutas</option>
-                        <option value="Verduras en hoja">Verduras en hoja</option>
-                        <option value="Tubérculos">Tubérculos</option>
+                        <?php foreach ($categorias as $cat): ?>
+                            <option value="<?php echo htmlspecialchars($cat); ?>"><?php echo htmlspecialchars($cat); ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Unidad</label>
                     <select name="unidad_medida" class="form-select">
-                        <option value="Kilogramos">Kilogramos</option>
-                        <option value="Gramos">Gramos</option>
-                        <option value="Unidades">Unidades</option>
+                        <?php foreach ($unidades as $uni): ?>
+                            <option value="<?php echo htmlspecialchars($uni); ?>"><?php echo htmlspecialchars($uni); ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -165,9 +193,11 @@ $productos = $stmt->get_result();
         <div class="col-md-4">
             <select name="categoria" class="form-select">
                 <option value="">Todas las categorías</option>
-                <option value="Frutas" <?php if ($catFiltro === "Frutas") echo "selected"; ?>>Frutas</option>
-                <option value="Verduras en hoja" <?php if ($catFiltro === "Verduras en hoja") echo "selected"; ?>>Verduras en hoja</option>
-                <option value="Tubérculos" <?php if ($catFiltro === "Tubérculos") echo "selected"; ?>>Tubérculos</option>
+                <?php foreach ($categorias as $cat): ?>
+                    <option value="<?php echo htmlspecialchars($cat); ?>" <?php if ($catFiltro === $cat) echo "selected"; ?>>
+                        <?php echo htmlspecialchars($cat); ?>
+                    </option>
+                <?php endforeach; ?>
             </select>
         </div>
         <div class="col-md-3">
@@ -175,9 +205,9 @@ $productos = $stmt->get_result();
         </div>
     </form>
 
-    <div class="card shadow-sm">
+    <div class="card">
         <div class="card-body table-responsive">
-            <table class="table table-bordered align-middle">
+            <table class="table table-bordered align-middle bg-white mb-0">
                 <thead class="table-dark">
                     <tr>
                         <th>Producto</th>

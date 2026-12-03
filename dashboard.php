@@ -7,7 +7,7 @@ if (!isset($_SESSION["id_usuario"])) {
     exit;
 }
 
-$resultado = $conexion->query("SELECT * FROM producto WHERE activo = 1 ORDER BY nombre ASC");
+$resultado =$conexion->query("SELECT * FROM producto WHERE activo = 1 ORDER BY nombre ASC");
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -17,7 +17,19 @@ $resultado = $conexion->query("SELECT * FROM producto WHERE activo = 1 ORDER BY 
     <title>Sistema Verdulería - Inventario</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; }
+        body {
+            background: linear-gradient(rgba(245, 245, 245, 0.85), rgba(245, 245, 245, 0.85)),
+                        url('assets/fondo.jpg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.90) !important;
+            backdrop-filter: blur(5px);
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .navbar { opacity: 0.98; }
         .logo-barra {
             height: 70px;
             width: 70px;
@@ -29,7 +41,10 @@ $resultado = $conexion->query("SELECT * FROM producto WHERE activo = 1 ORDER BY 
         .alerta-roja { background-color: #f8d7da !important; color: #842029 !important; font-weight: bold; }
         .alerta-amarilla { background-color: #fff3cd !important; color: #664d03 !important; font-weight: bold; }
         .estado-ok { background-color: #d1e7dd !important; color: #0f5132 !important; font-weight: 600; }
-        @media print { .no-print { display: none !important; } }
+        @media print {
+            body { background: #ffffff !important; }
+            .no-print { display: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -54,14 +69,14 @@ $resultado = $conexion->query("SELECT * FROM producto WHERE activo = 1 ORDER BY 
     </nav>
 
     <div class="container">
-        <div class="card shadow-sm border-0">
+        <div class="card">
             <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-3">
                 <h5 class="mb-0">Control de Inventario y Alertas de Stock</h5>
                 <span class="badge bg-light text-dark">En tiempo real</span>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover align-middle mb-0">
+                    <table class="table table-bordered table-hover align-middle mb-0 bg-white">
                         <thead class="table-dark">
                             <tr>
                                 <th>Producto</th>
@@ -74,15 +89,13 @@ $resultado = $conexion->query("SELECT * FROM producto WHERE activo = 1 ORDER BY 
                             </tr>
                         </thead>
                         <tbody>
-                            <?php while ($row = $resultado->fetch_assoc()):
+                            <?php while ($row =$resultado->fetch_assoc()):
                                 $actual = (float)$row["stock_actual"];
                                 $minimo = (float)$row["stock_minimo"];
 
-                                if ($actual <= ($minimo * 0.5) || $actual <= 0) {
-                                    $claseEstado = "alerta-roja";
+                                if ($actual <= ($minimo * 0.5) || $actual <= 0) {$claseEstado = "alerta-roja";
                                     $textoEstado = "¡Stock Crítico / Alerta!";
-                                } elseif ($actual <= $minimo) {
-                                    $claseEstado = "alerta-amarilla";
+                                } elseif ($actual <= $minimo) {$claseEstado = "alerta-amarilla";
                                     $textoEstado = "Stock Bajo";
                                 } else {
                                     $claseEstado = "estado-ok";
